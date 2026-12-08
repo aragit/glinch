@@ -1,6 +1,7 @@
 """Deterministic v4 canonical re-seed and dry-run reporting."""
 
 import re
+import hashlib
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -142,7 +143,7 @@ def _clinical_concept_id(signature):
     """
     category, ingredients, strength_key, form_base, route, fq, salt_tuple = signature
     # Hash the category for compact but deterministic ID
-    cat_hash = hash(category) % 10000
+    cat_hash = int(hashlib.sha256(category.encode("utf-8")).hexdigest(), 16) % 10000
     # Build a compact key from the core clinical attributes
     ing_str = "+".join(ingredients) if ingredients else "none"
     form_str = form_base or "none"
@@ -152,6 +153,28 @@ def _clinical_concept_id(signature):
     fq_str = "+".join(sorted(fq)) if fq else ""
     sig_key = f"{cat_hash:04d}_{ing_str}_{strength_key}_{form_str}_{fq_str}_{route_str}_{salt_str}"
     return f"CC_{sig_key}"
+
+
+def _stable_clinical_concept_id(signature):
+    """Generate versioned stable clinical_concept_id using SHA-256 of full signature.
+
+    Uses the complete canonical clinical signature (category, ingredients,
+    strength, form, route, qualifiers, salt) with brand and package size
+    excluded. Produces a version-tagged ID reproducible across independent
+    Python processes.
+
+    Format: CCV2_{sha256_digest}
+    """
+    category, ingredients, strength_key, form_base, route, fq, salt_tuple = signature
+    # Canonical serialization of the full signature (brand/package size excluded)
+    ing_str = "+".join(ingredients) if ingredients else "none"
+    form_str = form_base or "none"
+    route_str = route or "none"
+    salt_str = "+".join(salt_tuple) if salt_tuple else "none"
+    fq_str = "+".join(sorted(fq)) if fq else ""
+    serial = f"{category}|{ing_str}|{strength_key}|{form_str}|{route_str}|{fq_str}|{salt_str}"
+    stable_hash = int(hashlib.sha256(serial.encode("utf-8")).hexdigest(), 16)
+    return f"CCV2_{stable_hash:08d}"
 
 
 def _legacy_canonical_id(name, parsed, ingredients, category):
@@ -279,6 +302,7 @@ def _prepare_records(records, coverage, index, signature_to_codes, canonical_id_
         legacy_cid = canonical_id_by_code.get(record["ws"], "") if canonical_id_by_code else ""
         signature = _signature_key(name, parsed, ingredients, resolved_category, salt_tuple)
         clinical_concept_id = _clinical_concept_id(signature)
+        stable_clinical_concept_id = _stable_clinical_concept_id(signature)
         # legacy_canonical_id now preserves the original v4 canonical ID
         legacy_canonical_id = legacy_cid if legacy_cid else _legacy_canonical_id(name, parsed, ingredients, resolved_category)
         registry_code = _registry_code_for(
@@ -304,6 +328,7 @@ def _prepare_records(records, coverage, index, signature_to_codes, canonical_id_
             "parsed": parsed,
             "ingredients": tuple(ingredients),
             "fq": fq,
+            "stable_clinical_concept_id": stable_clinical_concept_id,
             "fq_key": fq_key,
             "signature": signature,
             "normalized_name": normalized_name(name),
@@ -515,6 +540,7 @@ def build_reseed(
         "raw_tamin_name",
         "canonical_id",
         "clinical_concept_id",
+        "stable_clinical_concept_id",
         "legacy_canonical_id",
         "match_method",
         "match_confidence",
@@ -661,8 +687,9 @@ def build_reseed(
                 "tamin_wsSrvCode": row["ws"],
                 "raw_tamin_name": row["name"],
                 "canonical_id": row["canonical_id"],
-                "clinical_concept_id": row["clinical_concept_id"],
-                "legacy_canonical_id": row["legacy_canonical_id"],
+"clinical_concept_id": row["clinical_concept_id"],
+            "stable_clinical_concept_id": row["stable_clinical_concept_id"],
+            "legacy_canonical_id": row["legacy_canonical_id"],
                 "category": row["category"],
                 "is_searchable": _flag(row["is_searchable"]),
                 "registry_generic_code": row["registry_generic_code"],

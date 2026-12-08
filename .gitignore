@@ -67,4 +67,8 @@ Sakhad-drugs.xlsx
 Tamin-drugs.xlsx
 
 # Pipeline output CSVs cached in tests
-tests/fixtures/*.csv
+tests/fixtures/*.csvout_v5_phase4_stable_final/
+
+out_v5_phase4_stable_final/
+
+out_v5_phase4_release/

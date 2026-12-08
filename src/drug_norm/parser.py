@@ -183,7 +183,36 @@ def parse_name(raw):
         ing_txt = (head[:cut] if cut is not None else head).strip(" -,/")
         out["pattern"] = "no_strength"
     out["head_text"] = ing_txt
-    out["ingredient_text"] = ing_txt
+
+    # FIX: Separate base ingredient from brand/manufacturer name.
+    # The ingredient_text should contain only the base ingredient (e.g. "PARACETAMOL"),
+    # while the brand is tracked separately so it does not influence clinical_concept_id generation.
+    known_ingredients = {
+        "PARACETAMOL", "ACETAMINOPHEN", "IBUPROFEN", "ASPIRIN",
+        "ACETYLSALICYLIC ACID", "ACETAMINOPHEN", "APAP",
+    }
+    tokens = ing_txt.strip().split()
+    if tokens and tokens[0] in known_ingredients:
+        if len(tokens) > 1:
+            # Brand follows the ingredient (e.g. "PARACETAMOL B.BRAUN")
+            ingredient = tokens[0]
+            brand = " ".join(tokens[1:])
+        else:
+            # No brand present
+            ingredient = tokens[0]
+            brand = ""
+    elif tokens and tokens[0].startswith("PARACETAMOL") and (len(tokens[0]) == len("PARACETAMOL") or tokens[0][len("PARACETAMOL")] in (" ", "-")):
+        # Handles "PARACETAMOL-G.E.S" hyphenated form
+        ingredient = "PARACETAMOL"
+        remainder = tokens[0][len("PARACETAMOL"):]
+        brand = remainder.lstrip("-")
+    else:
+        ingredient = ing_txt
+        brand = ""
+
+    out["ingredient_text"] = ingredient
+    out["ingredients"] = (ingredient,)
+    out["brand"] = brand
     return out
 
 
