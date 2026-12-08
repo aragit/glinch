@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.dist/
+.coverage
+.cache/
+.tox/
+.venv/
+env/
+venv/
+ENV/
+
+# Data artifacts (generated outputs - exclude from publish)
+out_v4/
+out_v4_sakhad/
+out_v5_phase3/
+out_v5_phase4/
+out_v2_baseline_v2/
+out_v2_full/
+out_v2_regrade/
+out_v3_full/
+phase2_audit.tar.gz
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# PDFs (large binaries)
+26.pdf
+7-1.pdf
+7-3.pdf
+*.pdf
+
+# Large Excel files
+*.xlsx
+
+# EDA/analysis artifacts
+full_EDA.html
+eda.html
+sakhad_eda_anomaly_sample.csv
+tamin_raw_eda.html
+
+# Cache and virtual environment
+.cache/
+.benchmarks/
+anaconda_projects/
+__pycache__/
+
+# Demo database
+demo_ui/demo.db
+
+# Environment files
+.env
+
+# Benchmarks
+.benchmarks/
+
+# Jupyter notebook checks
+.ipynb_checkpoints/
+
+# Personal/large data files
+Sakhad-drugs.xlsx
+Tamin-drugs.xlsx
+
+# Pipeline output CSVs cached in tests
+tests/fixtures/*.csv
