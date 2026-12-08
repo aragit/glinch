@@ -14,9 +14,13 @@ venv/
 ENV/
 
 # Data artifacts (generated outputs - exclude from publish)
+
 out_v4/
+
 out_v4_sakhad/
+
 out_v5_phase3/
+
 out_v5_phase4/
 out_v2_baseline_v2/
 out_v2_full/
@@ -67,8 +71,11 @@ Sakhad-drugs.xlsx
 Tamin-drugs.xlsx
 
 # Pipeline output CSVs cached in tests
-tests/fixtures/*.csvout_v5_phase4_stable_final/
+
 
 out_v5_phase4_stable_final/
 
 out_v5_phase4_release/
+
+out_v5_phase4_corrected/
+out_v5_phase4_stable/
