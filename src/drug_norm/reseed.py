@@ -651,7 +651,7 @@ def build_reseed(
 
     variant_rows = []
     for row in sorted(prepared, key=lambda item: item["ws"]):
-        brand = _bracket_brand(row["name"])
+        brand = row["parsed"].get("brand", "") or _bracket_brand(row["name"])
         if not brand and row["registry_generic_code"]:
             brand = registry_brand(row["registry_generic_code"])
         variant_rows.append({
